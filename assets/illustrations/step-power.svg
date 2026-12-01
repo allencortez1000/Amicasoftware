@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 180" fill="none">
+  <!-- Stand-in artwork. Replace this file with an Icons8 Ouch! illustration of the same name. -->
+  <ellipse cx="120" cy="160" rx="70" ry="9" fill="#DCE5EE"/>
+  <g transform="rotate(-6 120 90)">
+    <rect x="84" y="22" width="72" height="132" rx="14" fill="#003464"/>
+    <rect x="84" y="22" width="72" height="26" rx="13" fill="#0B4478"/>
+    <rect x="98" y="32" width="44" height="4" rx="2" fill="#002748"/>
+    <rect x="92" y="52" width="56" height="82" rx="7" fill="#DCE5EE"/>
+    <circle cx="111" cy="84" r="4" fill="#003464"/>
+    <circle cx="129" cy="84" r="4" fill="#003464"/>
+    <path d="M106 98c5 9 23 9 28 0" stroke="#003464" stroke-width="4" stroke-linecap="round"/>
+  </g>
+  <path d="M176 56a26 26 0 0 1 0 30M188 46a42 42 0 0 1 0 50" stroke="#0163B4" stroke-width="5" stroke-linecap="round"/>
+  <path d="M64 56a26 26 0 0 0 0 30M52 46a42 42 0 0 0 0 50" stroke="#0163B4" stroke-width="5" stroke-linecap="round"/>
+  <circle cx="204" cy="132" r="10" fill="#003464"/>
+  <rect x="26" y="124" width="18" height="18" rx="4" fill="#0163B4"/>
+</svg>

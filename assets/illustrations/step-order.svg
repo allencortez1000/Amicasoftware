@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 180" fill="none">
+  <!-- Stand-in artwork. Replace this file with an Icons8 Ouch! illustration of the same name. -->
+  <ellipse cx="120" cy="158" rx="84" ry="10" fill="#DCE5EE"/>
+  <path d="M52 70l68-26 68 26v62l-68 26-68-26z" fill="#0163B4"/>
+  <path d="M52 70l68 26v62l-68-26z" fill="#01539A"/>
+  <path d="M120 96l68-26v62l-68 26z" fill="#0163B4"/>
+  <path d="M52 70l68-26 68 26-68 26z" fill="#018797"/>
+  <path d="M86 57l68 26v22l-14 5V88L72 62z" fill="#003464"/>
+  <rect x="136" y="116" width="36" height="20" rx="4" transform="rotate(-21 136 116)" fill="#FFFFFF"/>
+  <path d="M146 118l18-7M148 125l12-4.600" stroke="#003464" stroke-width="2.5" stroke-linecap="round"/>
+  <circle cx="198" cy="40" r="14" fill="#003464"/>
+  <path d="M192 40l4.500 4.500 8-9" stroke="#DCE5EE" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M30 104h14M24 118h20" stroke="#003464" stroke-width="3" stroke-linecap="round"/>
+</svg>
