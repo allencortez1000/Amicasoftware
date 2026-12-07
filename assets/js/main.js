@@ -13,9 +13,10 @@
       { items: [['Pad thai', 12.5], ['Iced tea ×2', 6.0]] },
       { items: [['Tulips, bunch', 14.0], ['Gift wrap', 2.5]] },
     ],
-    feed: [               // sample rows for the live dashboard preview
-      ['Order #1042', 118.0], ['Invoice paid', 640.0], ['Booking', 45.0], ['Order #1043', 72.5], ['Refund', -18.0],
-      ['Order #1044', 210.0], ['Invoice paid', 1250.0], ['Booking', 60.0], ['Order #1045', 34.9], ['Order #1046', 96.0],
+    feed: [               // sample rows for the live dashboard preview: label, amount, branch, status
+      ['#1042 · Flat white ×2, croissant', 118.0, 'Main', 'paid'], ['#1041 · Invoice INV-0231', 640.0, 'Online', 'paid'], ['#1040 · Table booking', 45.0, 'Makati', 'pending'],
+      ['#1043 · Linen shirt', 72.5, 'Main', 'paid'], ['#1039 · Refund, tote bag', -18.0, 'Online', 'refund'], ['#1044 · Pad thai ×3', 210.0, 'Makati', 'paid'],
+      ['#1045 · Invoice INV-0232', 1250.0, 'Online', 'pending'], ['#1046 · Table booking', 60.0, 'Main', 'paid'], ['#1047 · Iced tea ×2', 34.9, 'Makati', 'paid'], ['#1048 · Gift wrap, tulips', 96.0, 'Main', 'paid'],
     ],
   };
 
@@ -95,33 +96,78 @@
   $$('[data-reveal]').forEach((el) => (reduce ? el.classList.add('in') : revealIO.observe(el)));
 
   /* ---------- Product window: a real interface, shown at four stages of a project ---------- */
-  const staticRows = '<li><time>09:12</time><em>Order #1042</em><b>$118.00</b></li><li><time>09:08</time><em>Invoice paid</em><b>$640.00</b></li><li><time>09:01</time><em>Booking</em><b>$45.00</b></li>';
+  const I = {
+    home: '<svg class="i" viewBox="0 0 24 24"><path d="M3 11 12 3l9 8"/><path d="M5 10v10h14V10"/></svg>',
+    bag: '<svg class="i" viewBox="0 0 24 24"><path d="M6 7h12l1 14H5z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>',
+    box: '<svg class="i" viewBox="0 0 24 24"><path d="M12 3 3 7.5v9L12 21l9-4.5v-9z"/><path d="M3 7.5 12 12l9-4.5M12 12v9"/></svg>',
+    users: '<svg class="i" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 5a3 3 0 0 1 0 6M21.5 20a5.5 5.5 0 0 0-4-5.2"/></svg>',
+    chart: '<svg class="i" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>',
+    pin: '<svg class="i" viewBox="0 0 24 24"><path d="M12 21s-6-5.6-6-11a6 6 0 0 1 12 0c0 5.4-6 11-6 11z"/><circle cx="12" cy="10" r="2"/></svg>',
+    team: '<svg class="i" viewBox="0 0 24 24"><circle cx="10" cy="8" r="3.5"/><path d="M3.5 20a6.5 6.5 0 0 1 13 0M19 8v6M16 11h6"/></svg>',
+    search: '<svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg>',
+    cal: '<svg class="i" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>',
+    bell: '<svg class="i" viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/></svg>',
+  };
+  const SPARK = { up: '0,16 10,13 20,14 30,9 40,10 50,5 60,3', flat: '0,10 10,12 20,8 30,11 40,9 50,10 60,8', down: '0,6 10,8 20,7 30,11 40,10 50,14 60,15', warn: '0,14 10,14 20,12 30,12 40,9 50,8 60,5' };
+  const spark = (k) => `<svg class="ui__spark" viewBox="0 0 60 20" preserveAspectRatio="none"><polyline points="${SPARK[k]}"/></svg>`;
+  const HOURS = [[22, 30], [40, 34], [64, 52], [48, 55], [58, 50], [90, 72], [100, 84], [66, 70], [44, 48], [56, 42], [78, 60], [36, 44]];
+  const feedRow = ([label, amount, branch, status], isNew) => `<li${isNew ? ' class="new"' : ''}><time>${clock()}</time><em>${label}</em><span>${branch}</span><i class="st st--${status}">${status === 'paid' ? 'Paid' : status === 'pending' ? 'Pending' : 'Refunded'}</i><b>${money(amount)}</b></li>`;
+  const staticRows = CONFIG.feed.slice(0, 3).map((r) => feedRow(r, false)).join('');
   const uiMarkup = (live) => `
     <div class="ui">
-      <aside class="ui__side"><b class="ui__brand"><i></i>Your Business</b><span class="on">Overview</span><span>Orders</span><span>Inventory</span><span>Customers</span><span>Reports</span></aside>
+      <aside class="ui__side">
+        <div class="ui__ws"><i>YB</i><div><b>Your Business</b><small>3 branches</small></div></div>
+        <small class="ui__sec">Menu</small>
+        <span class="on">${I.home}Overview</span><span>${I.bag}Orders<em>12</em></span><span>${I.box}Inventory</span><span>${I.users}Customers</span><span>${I.chart}Reports</span>
+        <small class="ui__sec">Manage</small>
+        <span>${I.pin}Branches</span><span>${I.team}Team</span>
+        <div class="ui__user"><i>MR</i><div><b>Maria Reyes</b><small>Owner</small></div></div>
+      </aside>
       <div class="ui__main">
-        <div class="ui__top"><strong>Overview</strong><span class="ui__chip">Today</span><span class="ui__chip"><i></i>${live ? 'Live' : 'Preview'}</span></div>
-        <div class="ui__kpis">
-          <div class="ui__kpi${live ? '' : ' is-sel'}"><small>Revenue</small><b${live ? ' data-dash-total' : ''}>$12,840.50</b><em>8.2% up on yesterday</em></div>
-          <div class="ui__kpi"><small>Orders</small><b${live ? ' data-dash-count' : ''}>86</b><em>12 in the last hour</em></div>
-          <div class="ui__kpi"><small>Low stock</small><b>4 items</b><em>Reorder suggested</em></div>
+        <div class="ui__top">
+          <div class="ui__crumb"><span>Dashboard</span><b>Overview</b></div>
+          <div class="ui__search">${I.search}<span>Search orders, products, customers</span><kbd>⌘K</kbd></div>
+          <span class="ui__chip">${I.cal}Today, 7 Dec</span>
+          <span class="ui__chip ui__chip--live"><i></i>${live ? 'Live' : 'Preview'}</span>
+          <span class="ui__bell">${I.bell}<i></i></span>
+          <span class="ui__avatar">MR</span>
         </div>
-        <div class="ui__card"><small>Sales by hour</small><div class="ui__bars">${[22, 40, 64, 48, 58, 90, 100, 66, 44, 56, 78, 36].map((h, i) => `<span style="--h:${h}%;--i:${i}"></span>`).join('')}</div></div>
-        <div class="ui__card"><small>Recent activity</small><ul class="ui__feed"${live ? ' data-dash-feed' : ''}>${live ? '' : staticRows}</ul></div>
+        <div class="ui__kpis">
+          <div class="ui__kpi${live ? '' : ' is-sel'}"><small>Revenue</small><b${live ? ' data-dash-total' : ''}>$12,840.50</b><em class="up">▲ 8.2%</em>${spark('up')}<span>vs yesterday</span></div>
+          <div class="ui__kpi"><small>Orders</small><b${live ? ' data-dash-count' : ''}>86</b><em class="up">▲ 12</em>${spark('flat')}<span>in the last hour</span></div>
+          <div class="ui__kpi"><small>Avg. order</small><b>$149.30</b><em class="down">▼ 1.4%</em>${spark('down')}<span>vs last week</span></div>
+          <div class="ui__kpi"><small>Low stock</small><b>4 items</b><em class="warn">Reorder</em>${spark('warn')}<span>Main branch</span></div>
+        </div>
+        <div class="ui__card ui__chart">
+          <div class="ui__head"><div><b>Sales by hour</b><small>All branches · today</small></div><div class="ui__legend"><span><i></i>Today</span><span><i class="prev"></i>Last week</span></div></div>
+          <div class="ui__plot">
+            <div class="ui__y"><span>$1.5k</span><span>$1k</span><span>$500</span><span>$0</span></div>
+            <div class="ui__bars"><div class="ui__grid"><i></i><i></i><i></i><i></i></div>${HOURS.map(([h, p], i) => `<span style="--h:${h};--p:${p};--i:${i}"></span>`).join('')}</div>
+          </div>
+          <div class="ui__x"><span>8am</span><span>10am</span><span>12pm</span><span>2pm</span><span>4pm</span><span>6pm</span></div>
+        </div>
+        <div class="ui__card ui__table">
+          <div class="ui__head"><div><b>Recent orders</b></div><small class="ui__more">View all →</small></div>
+          <div class="ui__th"><span>Time</span><span>Order</span><span>Branch</span><span>Status</span><span>Amount</span></div>
+          <ul class="ui__feed"${live ? ' data-dash-feed' : ''}>${live ? '' : staticRows}</ul>
+        </div>
       </div>
     </div>`;
   const CODE = [
-    '<span class="k">export function</span> <span class="t">Dashboard</span>({ branch }: Props) {',
-    '  <span class="k">const</span> sales = useSales(branch, { live: <span class="k">true</span> });',
-    '  <span class="k">const</span> lowStock = useStock(branch).filter(isLow);',
+    '<span class="k">import</span> { useSales, useStock } <span class="k">from</span> <span class="s">"@amica/pos-sdk"</span>;',
+    '<span class="k">import</span> { Page, Kpi, SalesChart, ActivityTable } <span class="k">from</span> <span class="s">"./ui"</span>;',
+    '',
+    '<span class="c">// Live overview for one branch. Numbers update as orders land.</span>',
+    '<span class="k">export function</span> <span class="f">Dashboard</span>({ branch }: <span class="t">Props</span>) {',
+    '  <span class="k">const</span> sales = <span class="f">useSales</span>(branch, { live: <span class="n">true</span> });',
+    '  <span class="k">const</span> lowStock = <span class="f">useStock</span>(branch).<span class="f">filter</span>(isLow);',
     '',
     '  <span class="k">return</span> (',
-    '    &lt;<span class="t">Page</span> title=<span class="s">"Overview"</span>&gt;',
-    '      &lt;<span class="t">Kpi</span> label=<span class="s">"Revenue"</span> value={sales.total} /&gt;',
-    '      &lt;<span class="t">Kpi</span> label=<span class="s">"Orders"</span> value={sales.count} /&gt;',
-    '      &lt;<span class="t">Kpi</span> label=<span class="s">"Low stock"</span> value={lowStock.length} /&gt;',
-    '      &lt;<span class="t">SalesChart</span> data={sales.byHour} /&gt;',
-    '      &lt;<span class="t">ActivityTable</span> rows={sales.recent} /&gt;',
+    '    &lt;<span class="t">Page</span> <span class="a">title</span>=<span class="s">"Overview"</span>&gt;',
+    '      &lt;<span class="t">Kpi</span> <span class="a">label</span>=<span class="s">"Revenue"</span> <span class="a">value</span>={sales.total} <span class="a">delta</span>={sales.delta} /&gt;',
+    '      &lt;<span class="t">Kpi</span> <span class="a">label</span>=<span class="s">"Orders"</span> <span class="a">value</span>={sales.count} /&gt;',
+    '      &lt;<span class="t">SalesChart</span> <span class="a">data</span>={sales.byHour} <span class="a">compare</span>=<span class="s">"lastWeek"</span> /&gt;',
+    '      &lt;<span class="t">ActivityTable</span> <span class="a">rows</span>={sales.recent} /&gt;',
     '    &lt;/<span class="t">Page</span>&gt;',
     '  );',
     '}',
@@ -132,32 +178,64 @@
       <div class="app__body">
         <div class="app__pane app__pane--brief">
           <div class="doc">
-            <aside class="doc__side"><small>Contents</small><span class="on">Goals</span><span>Users</span><span>Must-haves</span><span>Timeline</span></aside>
+            <aside class="doc__side">
+              <div class="doc__ws"><i>A</i><b>Amica Workspace</b></div>
+              <small>Your Business</small>
+              <span class="on">${I.box}Project brief</span><span>${I.chart}Requirements</span><span>${I.cal}Timeline</span><span>${I.bag}Budget</span>
+              <small>Shared with</small>
+              <div class="doc__people"><i>MR</i><i class="p2">JD</i><i class="p3">AC</i><em>+2</em></div>
+            </aside>
             <div class="doc__main">
-              <small>Project brief · Draft 2</small>
+              <div class="doc__bar"><span class="doc__crumb">Projects / Your Business / <b>Project brief</b></span><span class="doc__badge">Draft 2</span><span class="doc__saved">Saved just now</span></div>
+              <div class="doc__tools"><b>B</b><i>I</i><u>U</u><em>H1</em><em>H2</em><em>• List</em><em>☑ To-do</em><em>@ Mention</em><em>💬</em></div>
+              <small>Updated 2 min ago by Maria R.</small>
               <h4>Inventory and sales system</h4>
-              <p>One place to see stock, sales and orders across every branch.</p>
+              <p>One place to see stock, sales and orders across every branch, for the owners and the cashiers.</p>
+              <h5>Goals</h5>
               <ul class="doc__list">
                 <li class="ok">Track stock across three branches</li>
                 <li class="ok">Live sales dashboard for owners</li>
                 <li class="ok">Low-stock alerts by email</li>
                 <li>Export reports to accounting</li>
               </ul>
-              <div class="doc__note"><i>MR</i><span><b>Maria R.</b>Can cashiers see only their own branch?</span></div>
+              <div class="doc__note"><i>MR</i><div><b>Maria R.</b><time>10:42</time><span>Can cashiers see only their own branch?</span><em>Reply</em><em>Resolve</em></div></div>
             </div>
           </div>
         </div>
         <div class="app__pane app__pane--design">
           <div class="dz">
-            <aside class="dz__side"><small>Layers</small><span>Sidebar</span><span class="on">KPI cards</span><span>Sales chart</span><span>Activity table</span></aside>
-            <div class="dz__canvas"><div class="dz__board">${uiMarkup(false)}</div></div>
+            <aside class="dz__side">
+              <div class="dz__file"><i></i><b>Dashboard v3</b></div>
+              <small>Pages</small><span class="pg on">Overview</span><span class="pg">Orders</span><span class="pg">Components</span>
+              <small>Layers</small><span class="l0">▾ Overview / 1440</span><span class="l1">Sidebar</span><span class="l1">Top bar</span><span class="l1 on">▾ KPI cards</span><span class="l2 on">KPI card</span><span class="l2">KPI card</span><span class="l2">KPI card</span><span class="l1">Sales chart</span><span class="l1">Activity table</span>
+            </aside>
+            <div class="dz__canvas">
+              <div class="dz__tools"><span class="on">⌖</span><span>▢</span><span>T</span><span>✎</span><span>💬</span><em>Overview / 1440</em><span class="dz__zoom">62%</span></div>
+              <div class="dz__area"><div class="dz__board">${uiMarkup(false)}</div></div>
+            </div>
+            <aside class="dz__props">
+              <small>Design</small>
+              <div class="dz__row"><span>W</span><b>184</b><span>H</span><b>72</b></div>
+              <div class="dz__row"><span>X</span><b>248</b><span>Y</span><b>96</b></div>
+              <small>Fill</small><div class="dz__row"><i class="sw"></i><b>#FFFFFF</b><b>100%</b></div>
+              <small>Stroke</small><div class="dz__row"><i class="sw sw--line"></i><b>#E2E8F0</b><b>1</b></div>
+              <small>Corner radius</small><div class="dz__row"><b>12</b></div>
+              <small>Comments</small><div class="dz__cm"><i>JD</i><span>Add the delta pill here?</span></div>
+            </aside>
           </div>
         </div>
         <div class="app__pane app__pane--build">
           <div class="code">
-            <div class="code__tabs"><span class="on">Dashboard.tsx</span><span>orders.ts</span><span>stock.test.ts</span></div>
-            <div class="code__body">${CODE.map((l) => `<div>${l}</div>`).join('')}</div>
-            <div class="code__term"><span>Types checked</span><span>Tests passed</span><span>Deployed to staging</span></div>
+            <aside class="code__side">
+              <small>Explorer</small>
+              <span class="d">▾ amica-pos</span><span class="d l1">▾ src</span><span class="d l2">▾ components</span><span class="f l3 on">Dashboard.tsx</span><span class="f l3">Kpi.tsx</span><span class="f l3">SalesChart.tsx</span><span class="f l2">orders.ts</span><span class="f l2">stock.ts</span><span class="f l2">stock.test.ts</span><span class="f l1">package.json</span>
+            </aside>
+            <div class="code__ed">
+              <div class="code__tabs"><span class="on">Dashboard.tsx</span><span>orders.ts</span><span>stock.test.ts</span></div>
+              <div class="code__body">${CODE.map((l, i) => `<div${i === 12 ? ' class="cur"' : ''}>${l}</div>`).join('')}</div>
+              <div class="code__term"><div class="code__ttabs"><span>Problems</span><span>Output</span><span class="on">Terminal</span></div><p><em>❯</em> npm test</p><p><b>✔</b> 142 tests passed <i>(3.2s)</i></p><p><b>✔</b> Types checked · deployed to staging</p></div>
+            </div>
+            <div class="code__status"><span>⎇ main</span><span>✓ Prettier</span><span>TypeScript 5.6</span><span class="r">Ln 13, Col 8</span><span class="r">UTF-8</span></div>
           </div>
         </div>
         <div class="app__pane app__pane--live" data-dash>${uiMarkup(true)}</div>
@@ -304,7 +382,7 @@
     let total = 12840.5;
     let count = 86;
     let k = 3;
-    const row = ([label, amount], isNew) => `<li${isNew ? ' class="new"' : ''}><time>${clock()}</time><em>${label}</em><b>${money(amount)}</b></li>`;
+    const row = feedRow;
     feed.innerHTML = CONFIG.feed.slice(0, 3).map((r) => row(r, false)).join('');
     totalEl.textContent = money(total);
     countEl.textContent = count;
@@ -394,6 +472,35 @@
     });
   }
 
+  /* ---------- Hero headline: shrink the type instead of wrapping a line ---------- */
+  $$('.hero__title').forEach((h1) => {
+    const typed = $('[data-type]', h1);
+    const longest = typed ? typed.dataset.type.split('|').reduce((a, b) => (b.length > a.length ? b : a), '') : '';
+    const fit = () => {
+      const keep = typed ? typed.textContent : '';
+      if (typed) typed.textContent = longest;      // size for the longest rotating word so the headline never jitters
+      const width = (line) => { const r = document.createRange(); r.selectNodeContents(line); return r.getBoundingClientRect().width; };
+      let scale = 1;
+      for (let pass = 0; pass < 4; pass++) {         // apply, re-measure, tighten: a font swap can make the first pass optimistic
+        h1.style.setProperty('--fit', scale.toFixed(3));
+        const room = h1.clientWidth;
+        const need = Math.max(0, ...$$('.mask > span', h1).map(width));
+        if (need <= room) break;
+        scale = Math.max(0.4, scale * (room / need) * 0.985);
+      }
+      h1.style.setProperty('--fit', scale.toFixed(3));
+      if (typed) typed.textContent = keep;
+    };
+    fit();
+    addEventListener('resize', fit);
+    addEventListener('load', fit);
+    [400, 1500].forEach((ms) => setTimeout(fit, ms));   // webfonts can swap in after the first pass
+    if (document.fonts) {
+      document.fonts.ready.then(fit);
+      document.fonts.addEventListener('loadingdone', fit);
+    }
+  });
+
   /* ---------- Typed, rotating text (hero headline) ---------- */
   $$('[data-type]').forEach((el) => {
     const lines = el.dataset.type.split('|');
@@ -472,6 +579,43 @@
     host.addEventListener('pointermove', (e) => { const r = canvas.getBoundingClientRect(); pointer = { x: e.clientX - r.left, y: e.clientY - r.top }; });
     host.addEventListener('pointerleave', () => (pointer = null));
   });
+  /* ---------- Ecosystem orbit: hover or focus a division to see how it connects; it cycles on its own otherwise ---------- */
+  $$('[data-eco]').forEach((orbit) => {
+    const host = orbit.closest('.eco__grid') || orbit.parentElement;
+    const nodes = $$('.eco__node', orbit);
+    const lines = $$('.eco__line', orbit);
+    const sparks = $$('.eco__spark', orbit);
+    const scene = $('.eco__orbit', orbit) || orbit;
+    const caps = $$('.eco__cap', host);
+    const dots = $$('.eco__dots button', host);
+    let i = 0, hold = false, holdTimer = 0;
+    const show = (n) => {
+      i = n;
+      nodes.forEach((el, k) => el.classList.toggle('is-active', k === n));
+      lines.forEach((el, k) => el.classList.toggle('is-hot', k === n));
+      sparks.forEach((el, k) => el.classList.toggle('is-hot', k === n));
+      caps.forEach((el, k) => el.classList.toggle('is-active', k === n));
+      dots.forEach((el, k) => { el.classList.toggle('is-active', k === n); el.setAttribute('aria-selected', String(k === n)); });
+    };
+    const pin = (n, ms) => { show(n); hold = true; clearTimeout(holdTimer); holdTimer = setTimeout(() => (hold = false), ms); };
+    show(0);
+    nodes.forEach((el, k) => {
+      el.addEventListener('pointerenter', () => pin(k, 5000));
+      el.addEventListener('focus', () => pin(k, 5000));
+    });
+    dots.forEach((el, k) => el.addEventListener('click', () => pin(k, 8000)));
+    if (reduce) return;
+    orbit.addEventListener('pointermove', (e) => {   // parallax tilt follows the pointer
+      const r = orbit.getBoundingClientRect();
+      const x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5;
+      scene.style.setProperty('--ry', (x * 16).toFixed(2) + 'deg');
+      scene.style.setProperty('--rx', (-y * 12).toFixed(2) + 'deg');
+    });
+    orbit.addEventListener('pointerleave', () => { scene.style.removeProperty('--rx'); scene.style.removeProperty('--ry'); });
+    const seen = whenVisible(orbit, 0.3);
+    setInterval(() => { if (seen.visible && !hold && !document.hidden) show((i + 1) % nodes.length); }, 3400);
+  });
+
   /* ---------- Videos load and play only while they are on screen; phones and reduced motion keep the poster ---------- */
   $$('video[data-src]').forEach((v) => {
     const background = !!v.closest('.bg');
